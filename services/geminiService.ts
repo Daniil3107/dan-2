@@ -1,48 +1,15 @@
 import { GoogleGenAI } from "@google/genai";
-import OpenAI from "openai";
 import { UserProfile, PathType } from "../types";
 
 let geminiClient: GoogleGenAI | null = null;
-let deepseekClient: OpenAI | null = null;
 
 const getGeminiClient = (): GoogleGenAI => {
   if (!geminiClient) {
-    let apiKey = "";
-    if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) {
-        apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-    } else if (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY) {
-        apiKey = process.env.GEMINI_API_KEY;
-    }
-
-    if (!apiKey) {
-      console.error("Gemini API Key is missing.");
-    }
-    geminiClient = new GoogleGenAI({ apiKey: apiKey || "" });
+    const apiKey = "AIzaSyBBdKyBnR7hp7TCK7RRKncjnjFAo7JRMeY";
+    geminiClient = new GoogleGenAI({ apiKey });
   }
   return geminiClient;
 };
-
-const getDeepseekClient = (): OpenAI => {
-    if (!deepseekClient) {
-        let apiKey = "";
-        if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_DEEPSEEK_API_KEY) {
-            apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
-        } else if (typeof process !== 'undefined' && process.env && process.env.DEEPSEEK_API_KEY) {
-            apiKey = process.env.DEEPSEEK_API_KEY;
-        }
-    
-        if (!apiKey) {
-          console.error("VITE_DEEPSEEK_API_KEY is missing from environment variables.");
-        }
-        
-        deepseekClient = new OpenAI({ 
-            baseURL: 'https://api.deepseek.com',
-            apiKey: apiKey || "",
-            dangerouslyAllowBrowser: true // Required for client-side Vite usage
-        });
-      }
-      return deepseekClient;
-}
 
 export const generateHealthAdvice = async (
   prompt: string,
@@ -77,25 +44,34 @@ export const generateHealthAdvice = async (
     6. Всегда отвечай на русском языке.
   `;
 
-  // Determine which client to use: Prefer DeepSeek if API key exists, otherwise Gemini
-  let useDeepseek = false;
-  if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_DEEPSEEK_API_KEY) {
-      useDeepseek = true;
-  } else if (typeof process !== 'undefined' && process.env && process.env.DEEPSEEK_API_KEY) {
-      useDeepseek = true;
-  }
+  // Force OpenRouter since we have a hardcoded key
+  let useOpenRouter = true;
 
   try {
-      if (useDeepseek) {
-          const ai = getDeepseekClient();
-          const response = await ai.chat.completions.create({
-              model: "deepseek-chat",
-              messages: [
-                  { role: "system", content: systemInstruction },
-                  { role: "user", content: prompt }
-              ]
+      if (useOpenRouter) {
+          const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                  "Authorization": "Bearer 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",
+                  "Content-Type": "application/json",
+                  "HTTP-Referer": "https://vitawell.app",
+                  "X-Title": "VitaWell"
+              },
+              body: JSON.stringify({
+                  model: "deepseek/deepseek-chat",
+                  messages: [
+                      { role: "system", content: systemInstruction },
+                      { role: "user", content: prompt }
+                  ]
+              })
           });
-          return response.choices[0].message.content || "Извините, мои системы перекалибруются. Пожалуйста, спросите снова.";
+
+          if (!response.ok) {
+              const err = await response.text();
+              throw new Error(`OpenRouter Error: ${response.status} ${err}`);
+          }
+          const data = await response.json();
+          return data.choices[0].message.content || "Извините, мои системы перекалибруются. Пожалуйста, спросите снова.";
       } else {
           const ai = getGeminiClient();
           const response = await ai.models.generateContent({
@@ -109,6 +85,7 @@ export const generateHealthAdvice = async (
       }
   } catch (error) {
     console.error("AI API Error:", error);
-    return "Соединение с нейросетью прервано. Пожалуйста, проверьте подключение к сети или ключи среды.";
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return `Соединение с нейросетью прервано. Детали ошибки для отладки (APK): ${errorMessage}`;
   }
 };
