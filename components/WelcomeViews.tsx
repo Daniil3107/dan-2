@@ -6,21 +6,32 @@ import { Activity, Zap, Brain, Leaf, ArrowRight, Loader2, Check, Droplet, Utensi
 
 export const NeonBackground = () => (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Deep Dark Base */}
         <div className="absolute inset-0 bg-[#050505]"></div>
         
-        {/* Moving Gradients */}
-        <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] animate-spin-slow opacity-20 mix-blend-screen" 
+        {/* Moving Gradients - Restored and made smooth */}
+        <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] animate-spin-slow opacity-30 mix-blend-screen" 
              style={{ 
-                 background: 'radial-gradient(circle at center, rgba(204, 255, 0, 0.1) 0%, transparent 60%)',
+                 background: 'radial-gradient(circle at center, rgba(204, 255, 0, 0.1) 0%, rgba(204, 255, 0, 0.05) 30%, transparent 60%)',
                  animationDuration: '40s' 
              }}></div>
              
-        <div className="absolute top-[-20%] right-[-20%] w-[800px] h-[800px] bg-neon-lime/10 rounded-full blur-[100px] animate-float opacity-30 mix-blend-screen"></div>
-        <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-neon-cyan/10 rounded-full blur-[100px] animate-float-delayed opacity-30 mix-blend-screen"></div>
+        <div className="absolute top-[-20%] right-[-20%] w-[800px] h-[800px] rounded-full blur-[100px] animate-float opacity-30 mix-blend-screen"
+             style={{ background: 'radial-gradient(circle, rgba(204,255,0,0.15) 0%, transparent 70%)' }}></div>
         
-        {/* Noise overlay for texture */}
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}></div>
+        <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] rounded-full blur-[100px] animate-float-delayed opacity-30 mix-blend-screen"
+             style={{ background: 'radial-gradient(circle, rgba(0,243,255,0.15) 0%, transparent 70%)' }}></div>
+
+        <div className="absolute top-[20%] left-[40%] w-[800px] h-[800px] rounded-full blur-[150px] animate-float opacity-20 mix-blend-screen"
+             style={{ background: 'radial-gradient(circle, rgba(217,70,239,0.15) 0%, transparent 70%)' }}></div>
+        
+        {/* Smooth Cyberpunk Grid overlay */}
+        <div className="absolute inset-0 opacity-[0.15]" 
+             style={{ 
+                 backgroundImage: 'linear-gradient(rgba(204, 255, 0, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(204, 255, 0, 0.5) 1px, transparent 1px)',
+                 backgroundSize: '40px 40px',
+                 maskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, #000 40%, transparent 100%)',
+                 WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, #000 40%, transparent 100%)'
+             }}></div>
     </div>
 );
 
@@ -34,7 +45,7 @@ export const SplashScreen: React.FC<{ onComplete: () => void }> = ({ onComplete 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center z-50 overflow-hidden">
       <NeonBackground />
-      <div className="relative animate-breathing z-10">
+      <div className="relative animate-heartbeat z-10">
         <div className="absolute inset-0 bg-neon-lime opacity-40 blur-3xl rounded-full"></div>
         <Activity size={80} className="text-neon-lime relative z-10 drop-shadow-[0_0_25px_rgba(204,255,0,0.8)]" />
       </div>
@@ -423,7 +434,7 @@ export const PlanGeneration: React.FC<{ onComplete: () => void; path: PathType }
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-gray-900 relative overflow-hidden">
       <NeonBackground />
       <div className="relative z-10">
-        <div className="relative w-32 h-32 flex items-center justify-center">
+        <div className="relative w-32 h-32 flex items-center justify-center animate-heartbeat">
             {/* Pulsing ripples */}
             <div className="absolute inset-0 bg-neon-lime rounded-full animate-ping opacity-20"></div>
             <div className="absolute inset-0 bg-neon-lime rounded-full animate-ping delay-75 opacity-10" style={{ animationDuration: '2s' }}></div>
@@ -433,7 +444,7 @@ export const PlanGeneration: React.FC<{ onComplete: () => void; path: PathType }
             <div className="absolute inset-0 bg-neon-lime opacity-30 blur-3xl rounded-full"></div>
         </div>
       </div>
-      <h2 className="mt-8 text-2xl font-display text-white animate-pulse text-center z-10 tracking-widest uppercase drop-shadow-md">
+      <h2 className="mt-8 text-2xl font-display text-white animate-heartbeat text-center z-10 tracking-widest uppercase drop-shadow-md">
         Processing
       </h2>
       <p className="mt-4 text-neon-lime font-mono text-sm text-center h-6 z-10 animate-fade-in">

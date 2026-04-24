@@ -44,8 +44,8 @@ export const generateHealthAdvice = async (
     6. Всегда отвечай на русском языке.
   `;
 
-  // Force OpenRouter since we have a hardcoded key
-  let useOpenRouter = true;
+  // Fallback to Gemini since OpenRouter key is broken
+  let useOpenRouter = false;
 
   try {
       if (useOpenRouter) {
